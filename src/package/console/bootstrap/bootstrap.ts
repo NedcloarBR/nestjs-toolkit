@@ -37,6 +37,7 @@ export async function createConsole({
 		abortOnError: false,
 	});
 	const kernel = app.get(ConsoleKernel);
+	kernel.attach(app);
 	return {
 		app,
 		kernel,

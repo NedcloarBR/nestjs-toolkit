@@ -1,5 +1,6 @@
 import type { Type } from "@nestjs/common";
 import type { CommandMutex, MutexProvider } from "../mutex/mutex.js";
+import type { ReplOptions } from "../repl/repl.options.js";
 
 /** What `confirmToProceed` says, Artisan's wording unless the application gives its own. */
 export interface ConfirmationTexts {
@@ -32,6 +33,8 @@ export interface ConsoleOptions {
 	sourceRoot?: string;
 	confirmation?: Partial<ConfirmationTexts>;
 	about?: () => AboutSections | Promise<AboutSections>;
+	/** What `repl` binds, prompts with and remembers. */
+	repl?: ReplOptions;
 }
 
 export interface ConsoleModuleOptions extends ConsoleOptions {

@@ -982,7 +982,7 @@ app repl                          # tinker: a REPL with the application loaded
 app make:command reports:export --module=finance
 ```
 
-> The console is a separate entry point: importing `@nedcloarbr/nestjs-toolkit` never loads it, and the console itself loads `node:repl`, `@nestjs/typeorm`, `ioredis` or `redis` only when you use the feature that needs them.
+> The console is a separate entry point: importing `@nedcloarbr/nestjs-toolkit` never loads it, and the console itself loads the REPL, `@nestjs/typeorm`, `ioredis` or `redis` only when you use the feature that needs them.
 
 ### Quickstart
 
@@ -1242,7 +1242,7 @@ export class AppModule {}
 | `list {namespace?}` | The commands, grouped by the namespace before `:` |
 | `help {command}` | The usage of a command |
 | `about {--only=} {--json}` | Application, versions, environment and console details; add sections with `forRoot({ about: () => ({ Cache: { Driver: "redis" } }) })` |
-| `repl` (alias `tinker`) | A REPL with the application loaded: `await get(UsersService).findOne(1)`, `methods(obj)` |
+| `repl {--history=}` (alias `tinker`) | Nest's REPL over the application the console runs: `await get(UsersService).findOne(1)`, `debug()`, `methods(obj)`; see below |
 | `make:command {name} {--module=} {--description=} {--exclusive}` | Writes a command into a module and registers it in the module's `providers` |
 | `completion {shell=bash}` | Prints a bash or zsh completion script |
 
@@ -1268,6 +1268,34 @@ eval "$(app completion zsh)"           # ~/.zshrc, after compinit
 
 `app make:command reports:export --module=finance` writes `src/modules/finance/commands/reports-export.command.ts` and adds `ReportsExportCommand` to `src/modules/finance/finance.module.ts`. Without `--module` it lets you pick the module; without a modules directory, it writes to `src/commands/` and tells you to register it. When the module file has anything other than one `@Module` with one `providers: [ … ]`, it tells you to register the command by hand instead of guessing. `forRoot({ sourceRoot })` overrides the directory — useful with `dirname(fileURLToPath(import.meta.url))`. In a built image there is no source, and the command says so.
 
+### REPL
+
+`app repl` opens [Nest's own REPL](https://docs.nestjs.com/recipes/repl) on the application the console already runs, instead of booting a second one with `repl(AppModule)`: every module and provider is bound by its name, with Nest's helpers — `get` / `$`, `resolve`, `select`, `debug`, `methods`, `help` and `.help`. `await` works at the top level.
+
+What the console adds:
+
+- **History** between sessions, in `~/.<name>_repl_history`; `forRoot({ repl: { history } })` moves it, `false` turns it off, `--history=<file>` changes it for one run. Node keeps it only in a terminal.
+- **The application's own bindings**: `forRoot({ repl: { context: [...] } })` takes factories that receive the `ModuleRef` and answer names to bind. A name Nest already binds keeps Nest's meaning, with a warning.
+- **The database**, with `typeOrmRepl()`: every entity by its class name, plus `db` (the `DataSource`), `em`, `sql(text, ...params)`, `repo(Entity)`, `tx(work)` and `dry(work)`, a transaction that is always rolled back — to see what a write would do.
+- **A warning** when `isProduction()` answers true.
+
+```typescript
+import * as shared from "@app/shared";
+import { ConsoleModule, typeOrmRepl } from "@nedcloarbr/nestjs-toolkit/console";
+
+ConsoleModule.forRoot({
+	name: "app",
+	repl: { context: [typeOrmRepl(), () => ({ shared })] },
+});
+```
+
+```
+app› await sql("SELECT count(*) FROM users")
+app› await repo(UserEntity).findOneBy({ email: "someone@example.com" })
+app› await dry((em) => get(UsersService).remove(id, em))
+app› debug("UsersModule")
+```
+
 ### Testing and embedding
 
 `createConsole()` is `runConsole()` without the signal handlers and the `process.exit`:
@@ -1284,10 +1312,11 @@ await app.close();
 |--------|-------------|
 | `runConsole({ module, argv?, logger? })` | Runs one command line and exits with its code |
 | `createConsole({ module, logger? })` | The console without exiting: `{ app, kernel, run, interrupt, close }` |
-| `ConsoleModule.forRoot(options)` | `name`, `description?`, `version?`, `isProduction?`, `sourceRoot?`, `confirmation?`, `about?`, `mutex?` |
+| `ConsoleModule.forRoot(options)` | `name`, `description?`, `version?`, `isProduction?`, `sourceRoot?`, `confirmation?`, `about?`, `mutex?`, `repl?` |
 | `@Command(options)` | `signature`, `description`, `exclusive?`, `hidden?`, `aliases?` |
 | `ConsoleCommand` | The base class of every command |
 | `ConsoleKernel` / `CommandRegistry` | Run commands by name / find them |
+| `typeOrmRepl`, `ReplOptions`, `ReplContextFactory`, `ReplScope` | The REPL's bindings, prompt and history |
 | `typeOrmMutex`, `TypeOrmAdvisoryMutex`, `redisMutex`, `RedisMutex`, `toRedisCommand`, `LocalMutex`, `CommandMutex`, `CONSOLE_MUTEX` | Exclusive locks |
 | `CommandFailed`, `InputError`, `PromptUnavailableError`, `SignatureError` | Errors, with their exit codes above |
 | `ExitCode` | `SUCCESS`, `FAILURE`, `USAGE`, `LOCKED`, `INTERRUPTED` |

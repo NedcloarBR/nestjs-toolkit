@@ -8,3 +8,4 @@ export * from "./options/index.js";
 export * from "./output/index.js";
 export * from "./parsing/index.js";
 export * from "./prompt/index.js";
+export * from "./repl/index.js";
