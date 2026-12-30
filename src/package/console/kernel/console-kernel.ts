@@ -1,4 +1,9 @@
-import { Inject, Injectable, Optional } from "@nestjs/common";
+import {
+	type INestApplicationContext,
+	Inject,
+	Injectable,
+	Optional,
+} from "@nestjs/common";
 import {
 	type CommandRuntime,
 	commandContext,
@@ -38,6 +43,7 @@ interface ExecuteSettings {
 @Injectable()
 export class ConsoleKernel {
 	private readonly controller = new AbortController();
+	private application: INestApplicationContext | null = null;
 	private readonly mutex: CommandMutex;
 	private readonly baseOutput: Output;
 	private output: Output;
@@ -70,6 +76,20 @@ export class ConsoleKernel {
 
 	public get consoleOptions(): ConsoleOptions {
 		return this.options;
+	}
+
+	/** The application the console runs in, given by `createConsole`: what `repl` hands to Nest's REPL context. */
+	public get app(): INestApplicationContext {
+		if (!this.application) {
+			throw new Error(
+				"The console kernel was not attached to its application.",
+			);
+		}
+		return this.application;
+	}
+
+	public attach(app: INestApplicationContext): void {
+		this.application = app;
 	}
 
 	/** The mutex exclusive commands take, by class: what `about` reports. */

@@ -18,11 +18,11 @@ export type RedisDriver = "ioredis" | "redis";
 
 export function dataSourceToken(
 	dataSource: string | undefined,
+	feature = "typeOrmMutex()",
 ): InjectionToken {
-	return loadPeer<NestTypeOrm>(
-		"@nestjs/typeorm",
-		"typeOrmMutex()",
-	).getDataSourceToken(dataSource);
+	return loadPeer<NestTypeOrm>("@nestjs/typeorm", feature).getDataSourceToken(
+		dataSource,
+	);
 }
 
 async function open(driver: RedisDriver, url: string): Promise<unknown> {
