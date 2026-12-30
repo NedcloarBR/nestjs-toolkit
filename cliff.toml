@@ -10,7 +10,7 @@ body = """
 		{% if previous.version %}\
 			(https://github.com/NedcloarBR/nestjs-toolkit/compare/{{ previous.version }}...{{ version }})\
 		{% else %}
-			(https://github.com/NedcloarBR/nestjs-toolkittree/{{ version }})\
+			(https://github.com/NedcloarBR/nestjs-toolkit/tree/{{ version }})\
 		{% endif %}\
 	{% endif %} \
 	- ({{ timestamp | date(format="%Y-%m-%d") }})

@@ -17,6 +17,7 @@
 	},
 	"hooks": {
 		"before:bump": "yarn build",
-		"after:bump": "biome format --write package.json && git add package.json && git cliff v${latestVersion}..HEAD --prepend ./CHANGELOG.md --tag v${version} -c ./cliff.toml -r . && git add CHANGELOG.md && rm -f nedcloarbr-nestjs-toolkit-*.tgz && npm pack"
+		"after:bump": "biome format --write package.json && git add package.json && git cliff v${latestVersion}..HEAD --prepend ./CHANGELOG.md --tag v${version} -c ./cliff.toml -r . && git add CHANGELOG.md && rm -f nedcloarbr-nestjs-toolkit-*.tgz && npm pack",
+		"after:release": "rm -f nedcloarbr-nestjs-toolkit-*.tgz"
 	}
 }

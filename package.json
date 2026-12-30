@@ -4,13 +4,13 @@
 	"description": "A collection of tools and utilities for NestJS applications.",
 	"author": "NedcloarBR",
 	"license": "MIT",
-	"homepage": "https://github.com/NedcloarBR/nestjs-tools#readme",
+	"homepage": "https://github.com/NedcloarBR/nestjs-toolkit#readme",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/NedcloarBR/nestjs-tools.git"
+		"url": "git+https://github.com/NedcloarBR/nestjs-toolkit.git"
 	},
 	"bugs": {
-		"url": "https://github.com/NedcloarBR/nestjs-tools/issues"
+		"url": "https://github.com/NedcloarBR/nestjs-toolkit/issues"
 	},
 	"keywords": [
 		"nestjs",
@@ -74,6 +74,7 @@
 		"biome:lint": "yarn biome lint ./",
 		"biome:check": "yarn biome check --write ./",
 		"test:command": "yarn build && node ./dist/src/main.js",
+		"release:plan": "node scripts/release.mjs",
 		"release": "yarn release-it",
 		"changelog": "git cliff --prepend ./CHANGELOG.md -l --current -c ./cliff.toml -r ."
 	},
