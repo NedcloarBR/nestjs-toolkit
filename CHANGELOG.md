@@ -1,6 +1,17 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+# [2.4.0](https://github.com/NedcloarBR/nestjs-toolkit/compare/v2.3.0...v2.4.0) - (2026-12-30)
+
+## Bug Fixes
+
+- **release:** Drop the default registry from publishConfig ([47ab10b](https://github.com/NedcloarBR/nestjs-toolkit/commit/47ab10bb45e7a506e9b5b5a497e77a5f342485c0))
+- **deps:** Record the console's optional peers in yarn.lock ([3237a9c](https://github.com/NedcloarBR/nestjs-toolkit/commit/3237a9cacaf35ad099bc90037d90662168c83897))
+
+## Features
+
+- **console:** Build the repl on nest's native repl context ([f0ef9aa](https://github.com/NedcloarBR/nestjs-toolkit/commit/f0ef9aae51a1a8486f9b0353bae5e2e83bb9c6ca))
+
 # [2.3.0](https://github.com/NedcloarBR/nestjs-toolkit/compare/v2.2.0...v2.3.0) - (2026-11-07)
 
 ## Documentation
